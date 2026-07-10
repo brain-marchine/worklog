@@ -69,9 +69,10 @@ issue's deliverables only, not to toolchain installation.
 - [ ] `go.mod` has zero dependencies; module path is exactly
       `github.com/Saber5656/worklog`.
 - [ ] LICENSE file is valid MIT text with the correct year/holder — ONLY if
-      the user has confirmed MIT by then (ADR-005 open question; repo is
-      already public, so an unconfirmed license must not be pushed. If
-      unconfirmed, skip the LICENSE file and note it in the PR).
+      the user has confirmed MIT by then (ADR-005 open question; the repo
+      is already public, so pushing an unconfirmed license would publish a
+      wrong legal statement. If unconfirmed, skip the LICENSE file and note
+      it in the PR).
 - [ ] No file outside the repository is created or modified by this issue's
       deliverables (toolchain installation done as a prerequisite is exempt).
 
@@ -88,7 +89,8 @@ None (first issue).
 # Non-goals
 
 CI (02), real CLI dispatch (07), any parsing/rendering logic, README rewrite
-(31), release tooling (32), making the repository public.
+(31), release tooling (32), changing repository visibility (the repo is
+already public).
 
 # Design References
 

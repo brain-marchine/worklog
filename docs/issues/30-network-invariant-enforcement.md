@@ -12,9 +12,9 @@ checks — the "trust but verify" layer over everything built in 01–29.
 # Context
 
 Individual issues each test their slice; this issue adds the cross-cutting
-proofs a security reviewer will look for before the repo goes public, and
-pins them in CI so future changes cannot silently regress the product's
-core promises (ADR-002/003).
+proofs a security reviewer expects from a public repository (the repo is
+already public), and pins them in CI so future changes cannot silently
+regress the product's core promises (ADR-002/003).
 
 # Scope
 

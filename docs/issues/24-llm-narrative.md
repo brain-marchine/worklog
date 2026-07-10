@@ -102,7 +102,8 @@ Ollama documented in the PR (not CI).
 
 # Dependencies
 
-05, 16, 18, 23.
+05, 16, 17, 18, 23 (17: prompts are re-redacted with the full built-in
+ruleset).
 
 # Non-goals
 

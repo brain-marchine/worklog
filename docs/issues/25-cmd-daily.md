@@ -57,8 +57,10 @@ run-scoped flags (`--source`, `--no-llm`, `--redact`, `--out/--save/
    `[0-9a-f]{12}` in the commits column with `HASH………` before comparison —
    implement as a normalization func in the test).
 5. Integration golden matrix (byte-exact after hash normalization):
-   ja/en × (llm-off via `--no-llm`, llm-on via `httptest` fake server whose
-   endpoint is injected into the fixture config by the harness) × stdout —
+   ja/en × (llm-off via `--no-llm`, llm-on via `httptest` fake server —
+   the harness writes a fixture config with `llm.enabled = true`,
+   `model = "fake-model"`, and `endpoint` pointing at the fake server;
+   without this the default `enabled=false` would skip the LLM) × stdout —
    4 goldens; plus `--out dir` variant asserting file content equals stdout
    variant and `0600` perms; plus `--source git` subset run; plus
    `--redact off` run (token visible — proving the flag) and default run

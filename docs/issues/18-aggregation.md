@@ -111,7 +111,8 @@ totals).
 
 # Dependencies
 
-03, 04, 06, 16.
+03, 04, 06, 16, 17 (the built-in ruleset must exist for the default-on
+redaction path this stage enforces).
 
 # Non-goals
 

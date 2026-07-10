@@ -15,9 +15,10 @@ passes, worklog v1 is complete as specified by `docs/DESIGN.md`:
 > I/O (loopback LLM only), read-only source access, confined writes, and
 > redaction on by default (invariants I1–I5), verified by the CI suite.
 
-Two human gates remain outside the issue plan by design: confirming the
-license (ADR-005) and the go-public decision (including a full-history
-secret/PII scan).
+One human gate remains outside the issue plan by design: confirming the
+license (ADR-005). Note the repository is **already public**, so every push
+is a publication — the standing rule is to scan content for personal data
+and secrets before each push (ADR-005 §5), not a one-time go-public gate.
 
 ## Issue list (recommended execution order)
 

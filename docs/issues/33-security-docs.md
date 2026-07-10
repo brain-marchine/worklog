@@ -12,9 +12,10 @@ assets, boundaries, threats, mitigations, and explicit non-guarantees).
 # Context
 
 An OSS tool that reads shell history and talks to a local LLM will get
-security scrutiny (deservedly). Publishing the threat model and an honest
-non-guarantees list builds the trust the product competes on, and gives
-vulnerability reporters a clear channel before the repo goes public.
+security scrutiny (deservedly). The repository is already public, so
+publishing the threat model and an honest non-guarantees list builds the
+trust the product competes on and gives vulnerability reporters a clear
+channel from day one.
 
 # Scope
 
@@ -33,8 +34,10 @@ vulnerability reporters a clear channel before the repo goes public.
      diagnostics) and what does not (bugs in the user's LLM server,
      redaction misses for token formats not in the built-in set — those are
      ordinary issues, welcome but not vulnerabilities).
-   - Note that GitHub advisories become usable the moment the repo is
-     public; until then the file simply exists in-tree.
+   - Setup note for the repo owner ([HUMAN], not the implementing agent):
+     Private Vulnerability Reporting must be enabled in the repository's
+     security settings for the advisory channel to work — record this as a
+     checklist line in the PR description.
 2. `docs/SECURITY-MODEL.md` (≤ 2 pages, user language, no Go symbols):
    - What worklog reads / writes / never does (I1–I5 restated concretely),
      including verbatim these four "never" statements: (1) "worklog never
