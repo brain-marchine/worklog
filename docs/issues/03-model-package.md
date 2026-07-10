@@ -50,14 +50,17 @@ possible everywhere downstream.
 2. Ordering helpers (pure functions, stable):
    - `SortEvents([]Event)` — by Start, then Source, then Ref, then Title.
    - `SortProjects([]ProjectActivity)` — activity score desc
-     (`3*len(Commits) + 2*len(Sessions)`), then name asc. (Command counts do
-     not contribute in v1 because commands are unattributed.)
+     (`3*len(Commits) + 2*len(Sessions)`), then name asc — exactly the
+     DESIGN §6.3 rule (shell commands are unattributed in v1 and never
+     contribute to the score).
    - Within `ProjectActivity`: commits by `When` asc then Hash; sessions by
      `Start` asc then Ref; command groups by Count desc then Head asc.
 3. `Event.Validate() error` — non-zero Start, known Source/Kind, End zero or
    ≥ Start.
-4. Dedup helper `DedupSessions([]Event) []Event` — for `KindAgentSession`,
-   keep the first occurrence per (Source, Ref) pair; preserve order.
+4. Dedup helper `DedupSessions([]Event) []Event` — for `KindAgentSession`
+   events with non-empty `Ref`, keep the first occurrence per (Source, Ref)
+   pair; events with empty `Ref` are never deduplicated (unrelated sessions
+   must not collapse); preserve order.
 5. No JSON tags on `Report` yet except where needed by the LLM prompt
    builder later — add lower_snake_case JSON tags to all Report-tree structs
    now (they are also useful for tests).
@@ -67,8 +70,9 @@ possible everywhere downstream.
 - [ ] All types and constants above exist with the exact names/values.
 - [ ] Sort helpers are deterministic under permutation (property-style table
       tests shuffle inputs and assert identical output).
-- [ ] `DedupSessions` keeps live-vs-archived duplicates single (test with
-      same Ref from two paths).
+- [ ] `DedupSessions` collapses two events with identical (Source, Ref) to
+      one (the live-vs-archived Codex case) and never collapses events with
+      empty Ref (two empty-Ref sessions stay two).
 - [ ] `Event.Validate` rejects: zero Start, unknown Source, unknown Kind,
       `End < Start` — one test case each.
 - [ ] Package has zero non-stdlib imports; ≥ 90% statement coverage.
@@ -80,7 +84,8 @@ possible everywhere downstream.
 
 # Dependencies
 
-01.
+01, 04 (`Report.Range` is a `timeutil.Range`; timeutil has no model
+dependency, so no cycle).
 
 # Non-goals
 

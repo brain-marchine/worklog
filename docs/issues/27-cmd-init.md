@@ -33,15 +33,10 @@ the atomic-write mechanics but targets the config location and must create
    — refactor 22's core into this helper in THIS issue, keeping 22's tests
    green).
 4. The written file must round-trip: `config.Load(path)` → zero warnings,
-   `Validate()` only the expected `llm.model` unset error?? — NO: starter
-   sets `enabled = true` with empty model, which fails validation. Decision
-   (implement exactly): starter config ships `[llm] enabled = false` with a
-   comment `# set enabled = true and model = "..." after running worklog
-   doctor` — update `config.Starter()` accordingly in this issue and adjust
-   05's round-trip test expectation (starter validates cleanly with LLM
-   off; DESIGN §5 default-true applies to zero-config runs, while the
-   starter FILE is explicit-off until the user picks a model — update
-   DESIGN §5 with one sentence noting this distinction, docs canonical).
+   zero validation errors. This holds because `config.Starter()` (issue 05)
+   ships `[llm] enabled = false` with the guidance comment — identical to
+   the built-in default (DESIGN §5), so no starter-vs-default divergence
+   exists.
 5. `init` ignores `--date`/`--lang` etc. (not registered on its FlagSet, 07
    already scoped flags).
 
@@ -64,7 +59,8 @@ in PR (three packages touched).
 
 # Dependencies
 
-05, 07 (and refactors 22's helper — list 22 as a dependency).
+05, 07, 22 (hard dependency: this issue refactors 22's write core into the
+shared `output.WriteFileSafe` helper).
 
 # Non-goals
 

@@ -28,10 +28,11 @@ a real problem on the reference machine, handled via
 1. `New(cfg config.SourcesCodex) *Provider`; `ID()` = `model.SourceCodex`.
 2. Discovery fast path: for each calendar day D touching
    `[rng.Start − 24h, rng.End + 24h]`, list
-   `<sessions_dir>/YYYY/MM/DD/rollout-*.jsonl`. Fallback (fast path finds
-   zero files AND `<sessions_dir>` exists but has no `YYYY` shape at top
-   level): recursive walk capped at depth 4 with mtime prefilter
-   (≥ rng.Start − 48h). Missing sessions dir → `codex_dir_missing`, zero
+   `<sessions_dir>/YYYY/MM/DD/rollout-*.jsonl`. Fallback: whenever the fast
+   path finds **zero files** for the whole padded range (and
+   `<sessions_dir>` exists), run a recursive walk capped at depth 4 with an
+   mtime prefilter (≥ rng.Start − 48h) — this covers any future layout
+   drift, including trees that still look date-sharded but moved the files. Missing sessions dir → `codex_dir_missing`, zero
    events, nil error. `include_archived` adds the same scan over
    `archived_dir`.
 3. Title index: single tolerant pass over `cfg.CodexSessionIndex()` building
@@ -45,7 +46,9 @@ a real problem on the reference machine, handled via
      filename `rollout-<ISO-ts>-<uuid>.jsonl` (regex
      `^rollout-(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2})-([0-9a-f-]{36})\.jsonl$`),
      cwd from modal `turn_context.payload.cwd`, else `Project=""`.
-   - counts from `event_msg.payload.type`: `user_message` → UserMsgs,
+   - counts from `event_msg.payload.type`, computed over **in-range lines
+     only** (midnight-spanning sessions report per-day counts, mirroring
+     the Claude Code provider contract): `user_message` → UserMsgs,
      `agent_message` → AgentMsgs, `task_started` → Tasks (count starts;
      ignore `task_complete` for the count, simpler and stable);
      `token_count` ignored.
@@ -65,8 +68,8 @@ a real problem on the reference machine, handled via
    Ref = session id, Meta: `agent="codex"`, `user_messages`,
    `agent_messages`, `tasks`, `originator`, `cli_version` (omit empties).
 8. Warnings mirror 14: `codex_malformed_lines` (>20% & ≥10 lines, basename
-   only), unreadable file → `codex_file_skipped` — add this code constant +
-   DESIGN §13 update in this PR (docs canonical).
+   only), unreadable file → `codex_file_skipped` (both are part of the
+   canonical DESIGN §13 taxonomy; constants exist from issue 03).
 
 # Acceptance Criteria
 
@@ -81,7 +84,10 @@ a real problem on the reference machine, handled via
       non-matching originators kept.
 - [ ] Archived dedup: same id in live and archived → one Event, live data.
 - [ ] Fallback walk: fixture with non-sharded layout still found via mtime
-      walk.
+      walk; fixture with a date-sharded-looking tree whose files moved one
+      level deeper also found (zero-fast-path-hits trigger asserted).
+- [ ] Midnight-spanning fixture: per-day counts differ per the in-range
+      rule (two Collect calls, counts hand-computed).
 - [ ] Robustness fixtures (oversized line, 30% malformed, unknown types,
       ANSI + fake token in message text) behave per 13/14 patterns (raw
       passthrough asserted).

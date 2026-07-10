@@ -7,7 +7,7 @@ README and user documentation (en + ja)
 Replace the two-line README with the real English README (install,
 quickstart, config reference, privacy/security statement, warning-code
 reference) plus a Japanese translation at `docs/README.ja.md`, and a
-generated-from-source config reference.
+starter-config-derived config reference kept in sync by a CI test.
 
 # Context
 
@@ -24,10 +24,12 @@ DESIGN invariant and its enforcement issue.
 
 # Detailed Requirements
 
-1. README sections (exact order): logo-free title + one-line description
-   (from the current Japanese line, translated: "Generate daily reports and
-   standup summaries from your shell history, git commits, and AI agent
-   sessions — fully offline."); Key properties box (I1–I4 in plain words +
+1. README sections (exact order): logo-free title + one-line description:
+   "Generate daily reports and standup summaries from your shell history,
+   git commits, and AI agent sessions — no external network I/O (optional
+   local LLM via loopback only)." (Do NOT write "fully offline" — the
+   loopback LLM is technically network I/O; wording must not exceed
+   ADR-002.); Key properties box (I1–I4 in plain words +
    link to `docs/INVARIANTS.md`); Install (`go install …@latest`, released
    binaries + checksum verification command); Quickstart (`worklog init` →
    edit → `worklog doctor` → `worklog daily`) with a REAL sample output
@@ -77,7 +79,9 @@ link check script) output in PR.
 
 # Dependencies
 
-25, 26, 27, 28, 29 (documents the final UX).
+25, 26, 27, 28, 29 (documents the final UX), 30 (`docs/INVARIANTS.md` must
+exist to be linked), 32 (release binaries + checksum instructions must be
+real before the README describes them).
 
 # Non-goals
 

@@ -52,7 +52,11 @@ not niceties.
       not exist as a symlink (`os.Lstat`; `ErrSymlinkTarget`).
    2. Existing regular file + !Force → `ErrExists` (message names the path
       and `--force`).
-   3. Create missing parent directories with 0700 (`os.MkdirAll`).
+   3. Create missing parent directories with 0700 (`os.MkdirAll`), then
+      re-verify via `os.Lstat` that the final parent is a real directory
+      (not a symlink) — applies to components worklog just created;
+      pre-existing symlinked ancestors resolved in step 1 are honored as
+      user intent (DESIGN §10).
    4. `os.CreateTemp(parentDir, ".worklog-*")`, chmod 0600, write content,
       `f.Sync()`, close, `os.Rename` onto the target.
    5. Any failure after temp creation removes the temp file (best-effort,
@@ -61,8 +65,11 @@ not niceties.
    never truncate-in-place. Force does NOT override the symlink refusal.
 6. Content written verbatim (renderer owns trailing newline).
 7. Errors are typed (`errors.Is`-able): `ErrExists`, `ErrSymlinkTarget`,
-   `ErrBothModes`, `ErrNoSaveDir` — CLI (25/26) maps them to exit 1 with
-   the message; tests assert types.
+   `ErrBothModes`, `ErrNoSaveDir`. CLI mapping (25/26): `ErrNoSaveDir` and
+   `ErrBothModes` are usage/config errors → exit 2 (DESIGN §13; the CLI
+   pre-checks normally catch them first — this is the defensive path);
+   `ErrExists`, `ErrSymlinkTarget`, and I/O failures are write failures →
+   exit 1. Tests assert types.
 
 # Acceptance Criteria
 

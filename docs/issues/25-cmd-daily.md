@@ -26,10 +26,11 @@ run-scoped flags (`--source`, `--no-llm`, `--redact`, `--out/--save/
 
 # Detailed Requirements
 
-1. `wiring.go`: `buildProviders(cfg *config.Config) []source.Provider` —
-   constructs the four providers in the fixed order zsh, git, claude-code,
-   codex, filtered by `sources.enabled` then by `--source`
-   (`source.FilterByIDs`).
+1. `wiring.go`: `buildProviders(cfg *config.Config, only []model.SourceID)
+   []source.Provider` — constructs the four providers in the fixed order
+   zsh, git, claude-code, codex, filtered by `sources.enabled` and then by
+   `only` (the parsed `--source` values; nil/empty = no extra filter) via
+   `source.FilterByIDs`.
 2. `runDaily` sequence: resolve Day/Range (04, config tz) → collect
    (08, per-source timeout 30s) → `aggregate.Build` (18) with Options
    filled from config/flags/version → if LLM gated on (config enabled,

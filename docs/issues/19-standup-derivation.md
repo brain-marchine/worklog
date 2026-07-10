@@ -23,8 +23,15 @@ issue wires them into aggregation so the standup command (26) only renders.
 1. Entry point:
 
    ```go
-   func BuildStandup(yesterdayEvents, todayEvents []model.Event,
-       warnings []model.Warning, o Options, yesterdayDay timeutil.Day) *model.Report
+   type StandupInput struct {
+       YesterdayEvents []model.Event
+       TodayEvents     []model.Event
+       Warnings        []model.Warning
+       YesterdayRange  timeutil.Range // for display clamping
+       TodayRange      timeutil.Range // for display clamping
+       YesterdayDay    timeutil.Day
+   }
+   func BuildStandup(in StandupInput, o Options) *model.Report
    ```
 
    - Produces `Report{Kind: "standup"}` whose `Standup` field carries:
@@ -39,14 +46,17 @@ issue wires them into aggregation so the standup command (26) only renders.
      the meaningful bucket).
 2. Caller contract (command 26 does the collection): yesterday events come
    from a Collect over `StandupBuckets().yesterday`, today events over
-   `.today` — this function does not collect. Document in the function
-   comment.
+   `.today`, and those same two Ranges are passed into `StandupInput` —
+   this function does not collect. Document in the function comment.
 3. Blockers: v1 renders a placeholder (the renderer's job, 21); this issue
    only guarantees `StandupData` exists even when both buckets are empty
    (never nil when Kind==standup).
 4. Session spanning both buckets (e.g. a session running 23:30–00:30)
-   appears in both buckets with clamped spans — this falls out of per-bucket
-   collection; assert it rather than "fixing" it (documented behavior).
+   appears in both buckets — this falls out of per-bucket collection; the
+   displayed Start/End of each bucket's copy is clamped to that bucket's
+   Range from `StandupInput` (`Start = max(Start, rng.Start)`,
+   `End = min(End, rng.End)`; zero End treated as Start). Assert rather
+   than "fix" the double appearance (documented behavior).
 
 # Acceptance Criteria
 

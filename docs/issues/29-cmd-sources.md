@@ -38,7 +38,11 @@ also the human-facing probe for known unknown U2 (Codex automation noise).
    ```
 
    - Column alignment fixed-width (`%-12s %-9s %-34s`); paths
-     tilde-abbreviated; a disabled source prints `disabled` + `-` counts.
+     tilde-abbreviated. Second-column states (exactly three): `enabled`
+     (collected this run), `disabled` (off in `sources.enabled` config),
+     `skipped` (enabled in config but excluded by `--source` for this run;
+     rendered as `skipped (--source)`). `disabled`/`skipped` rows print `-`
+     for counts.
    - Codex originator sub-line: counts by `Meta["originator"]` over
      collected codex events, sorted by count desc then name; only when
      codex enabled and ≥ 1 session. Excluded originators (config) are NOT
@@ -55,6 +59,9 @@ also the human-facing probe for known unknown U2 (Codex automation noise).
    07).
 4. No LLM involvement, no redaction needed (counts only — but note:
    originator strings print raw → pass through `sanitize.Line(…, 60)`).
+5. Global flags (DESIGN §4): `--config`, `--date` (the counted day),
+   `--verbose` honored; `--lang` parses but is ignored (output is
+   English-only, like doctor).
 
 # Acceptance Criteria
 

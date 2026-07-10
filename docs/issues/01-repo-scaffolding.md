@@ -15,10 +15,13 @@ The repository currently contains only `README.md`. All 32 later issues
 assume the module path, directory layout, and Make targets defined here.
 DESIGN.md §3.3 fixes the dependency policy (stdlib + `BurntSushi/toml` only).
 
-Prerequisite for the implementing agent: a Go toolchain ≥ 1.23 must be
-available (`go version`). On the reference macOS machine Go is NOT yet
-installed; install with `brew install go` first and record the installed
-version in the PR description.
+Prerequisite for the implementing agent (environment setup, NOT part of this
+issue's deliverables): a Go toolchain ≥ 1.23 must be available
+(`go version`). On the reference macOS machine Go is NOT yet installed;
+installing it (e.g. `brew install go`) is explicitly permitted setup work,
+performed before starting, with the installed version recorded in the PR
+description. The repository-scoped acceptance criteria below apply to the
+issue's deliverables only, not to toolchain installation.
 
 # Scope
 
@@ -65,8 +68,12 @@ version in the PR description.
 - [ ] `gofmt -l .` prints nothing.
 - [ ] `go.mod` has zero dependencies; module path is exactly
       `github.com/Saber5656/worklog`.
-- [ ] LICENSE file is valid MIT text with the correct year/holder.
-- [ ] No file outside the repository is created or modified.
+- [ ] LICENSE file is valid MIT text with the correct year/holder — ONLY if
+      the user has confirmed MIT by then (ADR-005 open question; repo is
+      already public, so an unconfirmed license must not be pushed. If
+      unconfirmed, skip the LICENSE file and note it in the PR).
+- [ ] No file outside the repository is created or modified by this issue's
+      deliverables (toolchain installation done as a prerequisite is exempt).
 
 # Validation
 

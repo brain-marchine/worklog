@@ -31,7 +31,7 @@ open-source release.
 
 | Topic | Decision |
 |---|---|
-| Summarization | Local LLM included in v1 (opt-out), deterministic rendering is the base and fallback |
+| Summarization | Local LLM shipped in v1, **opt-in via config** (`llm.enabled`, default false — per the approved "オプトイン" wording); deterministic rendering is the base and fallback |
 | Sources (v1) | zsh history + git + Claude Code + Codex CLI; other agents = extension interface only |
 | LLM connectivity | OpenAI-compatible API, **loopback-only, enforced in code**; non-loopback unsupported in v1 |
 | Report types | `daily` + `standup` |
@@ -207,6 +207,9 @@ Flags for daily/standup:
   --redact on|off   Override redaction mode (off prints a warning banner)
   --source LIST     Comma-separated subset of enabled sources for this run
                     (e.g. --source git,codex)
+Flags for init:
+  --config PATH     Target path (default: the default config path)
+  --force           Overwrite an existing config file
 ```
 
 Exit codes: `0` success (including empty reports and degraded-source runs);
@@ -220,7 +223,10 @@ Notes:
 - `--date` accepts only `YYYY-MM-DD`. `standup` interprets `--date` as "the
   standup happens on this morning" (see §9.2).
 - All human-facing diagnostics go to **stderr**; only the report goes to
-  stdout (pipe-safe).
+  stdout (pipe-safe). Exceptions: `doctor` and `sources` are diagnostic
+  commands whose check/table output IS the product and goes to stdout, in
+  English only (`--lang` parses but does not affect them; `--date` parses
+  and is ignored by `doctor`).
 
 ## 5. Configuration
 
@@ -266,7 +272,7 @@ include_prompts = false
 exclude_originators = []     # session_meta.originator exact matches to skip
 
 [llm]
-enabled = true
+enabled = false              # opt-in: set true AND set model (see doctor)
 endpoint = "http://127.0.0.1:11434/v1"   # loopback enforced regardless of value
 model = ""                   # required when enabled; doctor lists available ids
 api_key = ""                 # optional bearer for local servers that want one
@@ -287,7 +293,10 @@ previous_workday = true      # Monday standup looks back to Friday
 Validation rules (exit 2 with all errors listed, not just the first):
 `language ∈ {ja,en}`; `timezone` loadable via `time.LoadLocation` when set;
 regexes compile as RE2; `llm.enabled && model == ""` → error advising
-`worklog doctor`; `llm.endpoint` must be `http`/`https` URL with explicit host;
+`worklog doctor` (this can only arise from an explicit config file — the
+default is `enabled = false`, so zero-config runs always validate);
+`llm.endpoint` must be `http`/`https` URL with explicit host (port optional;
+scheme defaults apply);
 numeric fields within sane bounds (`timeout_seconds` 1–600, `max_input_chars`
 1000–1_000_000, `max_output_chars` 100–100_000, `temperature` 0–2,
 `max_depth` 1–6). Loopback validation of the endpoint host happens both at
@@ -372,7 +381,8 @@ type ShellActivity struct {
 ```
 
 Deterministic ordering everywhere (stable output = testable output): projects
-by activity score (commits*3 + sessions*2 + commands) descending, then name;
+by activity score (`3*commits + 2*sessions`; shell commands are unattributed
+in v1 and never contribute) descending, then name;
 commits by time; sessions by start; command groups by count desc, then head.
 
 ## 7. Source specifications
@@ -501,8 +511,8 @@ Redaction OFF (`--redact off` or config): stderr banner
 - `--date D` = the morning the standup happens.
 - Yesterday bucket: previous workday of `D` (Mon→Fri) when
   `standup.previous_workday`, else literal `D−1`. Full-day range.
-- Today bucket: `[00:00 of D, now]` when `D` is today; for a past/future `D`
-  (retro-generation) the whole day of `D`.
+- Today bucket: half-open `[00:00 of D, now)` when `D` is today; for a
+  past/future `D` (retro-generation) the whole day of `D`.
 - Blockers: static placeholder `- (none recorded — fill in manually)`; when
   the LLM narrative is enabled, model-suggested blockers render under
   `Suggested by local model:` and are visually marked as suggestions.
@@ -527,8 +537,10 @@ Redaction OFF (`--redact off` or config): stderr banner
   naming inside `[output].directory` (error if unset).
 - Safe-write rules: refuse existing target without `--force` (error lists the
   path); refuse target whose final component is a symlink (`Lstat`); create
-  missing parent directories `0700`; write `0600`; atomic `CreateTemp` in the
-  target directory + `rename`; temp file removed on failure.
+  missing parent directories `0700` (directories worklog itself creates are
+  re-verified via `Lstat` as real directories; pre-existing symlinked parent
+  directories are honored as user intent); write `0600`; atomic `CreateTemp`
+  in the target directory + `rename`; temp file removed on failure.
 - Report content may contain personal data → conservative permissions are a
   product decision, documented in README.
 
@@ -542,7 +554,8 @@ Redaction OFF (`--redact off` or config): stderr banner
   `Proxy: nil` and a `DialContext` that resolves the host, verifies **every**
   resolved IP satisfies `IsLoopback()`, and dials only verified addresses.
   Non-loopback → typed error `ErrNonLoopbackBlocked` (doctor prints it
-  verbatim; daily/standup convert it to a warning + fallback).
+  verbatim; daily/standup convert it to warning `llm_blocked_nonloopback` +
+  deterministic fallback).
   `CheckRedirect` denies all redirects. Schemes: `http`, `https` only.
 - Single attempt, overall timeout `llm.timeout_seconds`. No streaming.
 - `Authorization: Bearer` only when `api_key` set.
@@ -560,9 +573,10 @@ Redaction OFF (`--redact off` or config): stderr banner
 - Response: `choices[0].message.content` → sanitize (strip control chars,
   collapse >2 blank lines, cap `max_output_chars`), reject empty →
   `Narrative{Text, Model}`.
-- Any error path (connection, HTTP ≥ 400, malformed JSON, empty content,
-  blocked non-loopback) → warning `llm_unavailable`/`llm_failed` + report
-  proceeds deterministically. Exit code stays 0.
+- Any error path → warning + deterministic report, exit code 0. Warning
+  mapping is fixed: `ErrNonLoopbackBlocked` → `llm_blocked_nonloopback`;
+  connection refused / timeout / HTTP ≥ 400 / redirect blocked →
+  `llm_unavailable`; empty or sanitized-to-empty content → `llm_failed`.
 
 ## 12. Security model
 
@@ -608,11 +622,13 @@ vulnerability reporting (GitHub private advisories).
 
 `model.Warning{Source SourceID, Code string, Message string}` — stable `Code`
 strings (documented in README): `zsh_no_timestamps`, `zsh_file_truncated`,
-`zsh_history_missing`, `git_no_author_identity`, `git_repo_failed`,
-`git_binary_missing`, `claudecode_dir_missing`, `claudecode_malformed_lines`,
+`zsh_history_missing`, `zsh_lines_skipped`, `git_no_author_identity`,
+`git_repo_failed`, `git_binary_missing`, `git_root_missing`,
+`claudecode_dir_missing`, `claudecode_malformed_lines`,
 `claudecode_file_skipped`, `codex_dir_missing`, `codex_malformed_lines`,
-`codex_index_unreadable`, `source_timeout`, `llm_unavailable`, `llm_failed`,
-`llm_blocked_nonloopback`, `redaction_disabled`. Warnings render in the
+`codex_index_unreadable`, `codex_file_skipped`, `source_timeout`,
+`llm_unavailable`, `llm_failed`, `llm_blocked_nonloopback`,
+`redaction_disabled`. Warnings render in the
 report footer and on stderr; they never fail the run. Hard errors (exit 2):
 invalid flags, unparseable/invalid config, `--save` without configured
 directory. Hard errors (exit 1): output write failure only.
@@ -663,6 +679,8 @@ statement" — completing all issues and their validations constitutes v1.
 
 - Module path `github.com/Saber5656/worklog`; binary `worklog`.
 - SemVer, `v0.x` during v1 development; `v1.0.0` at issue-plan completion.
-- License: MIT proposed (ADR-005) — **pending explicit user confirmation
-  before the repository is made public**.
+- License: MIT proposed (ADR-005). Note: the repository is **already
+  public** (confirmed 2026-07-10) with no LICENSE file, i.e. currently
+  all-rights-reserved. User confirmation of MIT vs Apache-2.0 is the open
+  gate before the LICENSE file lands via issue 01.
 - README: English primary + `docs/README.ja.md` Japanese (issue 31).

@@ -55,10 +55,10 @@ twice (aggregation stage + LLM prompt defense-in-depth).
    opening line; masking extends from the opening match through the matching
    `-----END …-----` line or at most 100 lines, whichever first
    (DESIGN §8), replaced by one `[REDACTED:<id>]`.
-5. `RedactEvent(e model.Event) model.Event` helper — applies `Redact` to
-   Title, Body, every Meta value; returns the modified copy + count via a
-   method-level counter (used by 18; LLM (24) uses plain `Redact` on the
-   final prompt string).
+5. `RedactEvent(e model.Event) (model.Event, int)` helper — applies
+   `Redact` to Title, Body, Project, and every Meta value; returns the
+   modified copy and the total masking count across all fields (used by 18;
+   LLM (24) uses plain `Redact` on the final prompt string).
 6. Performance guard: engine must process a 1 MiB adversarial string
    (`aaaa…` + near-miss token prefixes) in < 100ms with the 17 ruleset —
    benchmark included (`BenchmarkRedactWorstCase`), asserted loosely in a

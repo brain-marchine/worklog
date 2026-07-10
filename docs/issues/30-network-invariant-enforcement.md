@@ -52,6 +52,12 @@ core promises (ADR-002/003).
    for `daily --out`, unchanged except exactly the target file; `init`:
    unchanged except exactly the config path. Any new file anywhere else in
    HOME = failure (catches stray state/cache/log writes forever).
+   Environment pinning: the subprocess runs receive `HOME`,
+   `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_STATE_HOME`, `XDG_DATA_HOME`,
+   and `TMPDIR` all pointed INSIDE the watched fixture tree, so writes to
+   any conventional location are caught by the same hash sweep (the Go
+   test framework's own temp usage stays in the test process, not the
+   binary under test).
 4. Write-confinement negative: run `daily --out` targeting a path inside
    `testdata` sources with an existing file and no `--force` → refused;
    `--save` with unset directory → exit 2 (07's check) — re-asserted here
@@ -84,9 +90,9 @@ demo logs in the PR.
 
 # Dependencies
 
-02, 23, 25 (harness + helpers), 26–29 recommended complete (suite covers
-all commands; if 26–29 land after, extend the matrix in those PRs —
-preferred order: land 30 last of wave 5/6 boundary as planned).
+02, 23, 25, 26, 27, 28, 29 — all hard: the suite's acceptance criteria
+cover every subcommand, so it lands after the full command surface exists
+(last issue before the wave-6 docs/release work).
 
 # Non-goals
 

@@ -38,11 +38,18 @@ locale-independent.
       en: `No recorded activity.`) and skips sections 3–5.
    3. Narrative: rendered only when `r.Narrative.Text != ""`, under heading
       `## サマリー（ローカルLLM: <model>）` / `## Summary (local model:
-      <model>)`, body as-is (already sanitized by 24).
-   4. Per-project sections `## <project>`: commits table
+      <model>)`. Allowed narrative surface: plain paragraphs only — the
+      renderer applies `sanitize.EscapeText` per line (control chars were
+      already stripped by 24; this pass additionally HTML-escapes `<`/`&`
+      and neutralizes leading list/heading markers), so LLM output cannot
+      inject headings, HTML, or list structure into the report.
+   4. Per-project sections `## <project>` — the project name is rendered
+      through `sanitize.EscapeText` (heading position is text context;
+      neutralizes structure forgery; the name was already
+      sanitized+redacted in aggregation): commits table
       (`| time | hash | subject | +/− |`, hash in backticks, subject via
       `sanitize.EscapeCell`), sessions table
-      (`| agent | span | msgs | tasks | title |`).
+      (`| agent | span | msgs | tasks | title |`, title via `EscapeCell`).
       Omit an empty table entirely (no headers over nothing).
    5. `## シェル操作` / `## Shell activity`: `| command | count | first–last |`
       top groups + total line; omitted when zero commands.
@@ -62,8 +69,10 @@ locale-independent.
    line (golden-enforced; makes diffs clean).
 6. Golden tests: fixtures for (ja, en) × (full report incl. narrative +
    warnings, empty day, no-narrative day, adversarial content report —
-   subjects with `|`, backticks, ANSI already stripped upstream but include
-   `&`/`<`, long Japanese titles). `-update` flag regenerates goldens.
+   subjects with `|`, backticks, `&`/`<` (ANSI already stripped upstream),
+   long Japanese titles, a malicious project name like
+   `# fake | heading`, and a narrative containing `## injected` +
+   `<script>`). `-update` flag regenerates goldens.
 
 # Acceptance Criteria
 
@@ -72,6 +81,10 @@ locale-independent.
 - [ ] Adversarial golden proves table integrity: a subject with `|` renders
       as one cell (the rendered file re-parsed with a naive `|` split gives
       the expected column count per row — asserted in code, not by eye).
+- [ ] Malicious project name renders as literal text in the heading (no new
+      structure); adversarial narrative renders with `## injected` and
+      `<script>` neutralized (heading count of the document unchanged —
+      asserted in code).
 - [ ] Empty-day golden contains the no-activity sentence and no empty
       tables/headings.
 - [ ] Weekday mapping correct for all 7 days (table test).

@@ -37,14 +37,18 @@ separately; prompts are opt-in (`include_prompts`, ADR-004).
    - `first`, `last` — min/max `timestamp` over lines with a parseable
      timestamp **that fall inside `rng`** (per research doc: do not trust
      line order); also track any-line-in-range boolean.
-   - counts: `user` lines with `isSidechain != true` → `UserMsgs`;
-     `assistant` non-sidechain → `AgentMsgs`; any user/assistant with
-     `isSidechain == true` → `SidechainMsgs`.
+   - counts (computed over **in-range lines only** — a midnight-spanning
+     session reports per-day counts, per the research doc): `user` lines
+     with `isSidechain != true` → `UserMsgs`; `assistant` non-sidechain →
+     `AgentMsgs`; any user/assistant with `isSidechain == true` →
+     `SidechainMsgs`.
    - modal `cwd` and modal `gitBranch` over in-range user/assistant lines.
    - title candidates: latest `summary`-type line's `summary` string
      (regardless of range — a summary describes the whole session); first
-     in-range user line's text when `include_prompts` (content string OR
-     first `text` block per research doc; first line, ≤ 120 runes).
+     in-range user line's text when `include_prompts` (content as a plain
+     string, OR the concatenation of all `text`-type blocks when content is
+     a block array — per the research doc; then take the first line and cap
+     at 120 runes).
    - `version` (last seen), sessionId (any line; fallback filename stem).
    - Early stop: none (need min/max over whole file) — but skip files fast
      when the first 50 parseable timestamps are all > `rng.End` AND mtime
@@ -73,8 +77,9 @@ separately; prompts are opt-in (`include_prompts`, ADR-004).
 - [ ] `message.content` as array-of-blocks fixture parses (text blocks
       concatenated).
 - [ ] Midnight-spanning fixture: session included for both adjacent days;
-      Start/End clamp to in-range min/max per day (two Collect calls
-      asserted).
+      Start/End clamp to in-range min/max per day AND the per-day message
+      counts differ according to which lines fall in each day (two Collect
+      calls asserted, counts hand-computed in the test).
 - [ ] Out-of-range session file (old mtime) never opened (assert via a
       fixture with unreadable permissions that would warn if opened — no
       warning appears when mtime is old).

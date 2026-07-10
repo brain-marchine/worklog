@@ -43,9 +43,13 @@ totals).
    ```
 
 2. Stage order (fixed): dedup sessions (`model.DedupSessions`) → per event:
-   `sanitize.Line(Title, 200)`, `sanitize.Cap(Clean(Body), 4000)`, sanitize
-   each Meta value (`Line(v, 500)`) → `redact.RedactEvent` → project
-   normalization → grouping.
+   `sanitize.Line(Title, 200)`, `sanitize.Cap(Clean(Body), 4000)`,
+   `sanitize.Line(Project, 300)`, sanitize each Meta value (`Line(v, 500)`)
+   → `redact.RedactEvent` (which also covers the Project field — extend
+   16's helper contract accordingly: Project is redacted like Title) →
+   project normalization → grouping. Project names are thereby
+   sanitized+redacted BEFORE they become headings/keys; Markdown escaping
+   of project names remains the renderer's job (20/21).
 3. Project normalization (DESIGN §6.2): for `agent-session` events whose
    raw Project (cwd) equals or is a subpath of `<root>/<repo>` for any
    configured git root (or matches an explicit repo path), the project key
@@ -83,6 +87,8 @@ totals).
 - [ ] Layering proof: input Event with ANSI escape + fake `ghp_` token in
       Title → Report contains neither (sanitized AND `[REDACTED:github-token]`
       present).
+- [ ] Malicious project name (raw cwd containing an ANSI escape and a fake
+      token) arrives in the Report sanitized and redacted.
 - [ ] Project normalization table: cwd `~/dev/foo/sub/dir` with root
       `~/dev` → `foo`; cwd `~/dev` → `dev`; cwd `~/elsewhere/x` →
       `~/elsewhere/x`; explicit repo path match; worktree-style cwd

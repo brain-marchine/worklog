@@ -61,7 +61,11 @@ setup.
      uncertain); missing → WARN "will be created on first --save".
 3. All checks run with a 5s per-check timeout (hung LLM endpoint must not
    hang doctor).
-4. `--verbose` adds detail lines (resolved paths, counts) — still stdout.
+4. Global flags (DESIGN §4): `--config` and `--verbose` are honored;
+   `--date` and `--lang` parse successfully but are ignored by doctor
+   (doctor output is English-only and date-independent; `--verbose` prints
+   a one-line note that they were ignored). `--verbose` adds detail lines
+   (resolved paths, counts) — still stdout.
 5. Testability: checks are small funcs returning
    `{Status, Name, Detail, Fix string}`; the runner formats. Fake
    providers/clients via the same seams as earlier issues (fixture HOME +
@@ -80,9 +84,10 @@ setup.
 - [ ] Full run with hung LLM (server accepts, never responds) completes in
       < 10s (timeout proven).
 - [ ] Output is stable/deterministic (sorted, no timing text) — golden
-      test for the healthy case (ja/en irrelevant: doctor output is
-      English-only, one less matrix — documented in code comment; DESIGN §4
-      updated with this note in the PR).
+      test for the healthy case (doctor output is English-only per DESIGN
+      §4; `--lang` parses and is ignored).
+- [ ] `worklog doctor --date 2026-01-01 --lang en` parses and behaves
+      identically to a plain run (ignored-flags contract).
 
 # Validation
 

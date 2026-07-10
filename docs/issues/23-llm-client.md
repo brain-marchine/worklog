@@ -40,6 +40,7 @@ time, because URL string checks can be defeated by DNS.
    ```go
    type Client struct { /* base *url.URL, apiKey, http *http.Client, model string, temperature float64 */ }
    func New(cfg config.LLM) (*Client, error)   // validates scheme http/https, host non-empty
+   func (c *Client) Model() string             // configured model id (used by 24 for attribution)
    func (c *Client) Chat(ctx context.Context, system, user string, maxOutputChars int) (string, error)
    func (c *Client) Models(ctx context.Context) ([]string, error)
    ```

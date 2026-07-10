@@ -47,6 +47,9 @@ fully functional here.
      run `Validate()` — any error → all errors to stderr, exit 2. Then parse
      `--date` (via timeutil, in the configured timezone) — invalid → exit 2.
      Then call the stub, which returns an error → message to stderr, exit 1.
+     (Stub exit-1 is a TEMPORARY scaffolding exception to the DESIGN §13
+     exit-code contract, removed as issues 25/26/28/29 replace the stubs;
+     mark each stub with a `// TODO(issue NN)` comment.)
    - `version`: prints `worklog <Version> (<Commit>)` (from
      `internal/version`, values "dev"/"none" when unset) to stdout, exit 0.
 4. `--lang` overrides `general.language`; `--redact` overrides

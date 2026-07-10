@@ -74,7 +74,9 @@ only in fields — hence one utility.
 - [ ] `Time` helper parses both `2026-07-10T12:34:56.789Z` and
       `2026-07-10T21:34:56+09:00`.
 - [ ] `FuzzForEach` (seeded with fixtures) 30s: no panics, Stats counters
-      always sum consistently (`Decoded+Malformed+Oversized+empty ≤ Lines`).
+      always sum consistently (`Decoded+Malformed+Oversized ≤ Lines`;
+      the difference is the count of empty/whitespace-only lines, which
+      have no dedicated counter).
 - [ ] ≥ 95% coverage; stdlib-only.
 
 # Validation

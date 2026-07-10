@@ -36,10 +36,9 @@ reports. The common-dir dedup rule here is what prevents that.
      check — never follow, cycle prevention).
    - Repo detection: directory containing `.git` (dir or file). On
      detection, record candidate and do NOT descend further into it.
-   - Missing/non-directory root → warning `git_repo_failed` variant?
-     No: use code `git_root_missing` — add this constant to
-     `internal/model` in this issue (append to DESIGN §13 list; keep docs
-     canonical by updating DESIGN.md in the same PR).
+   - Missing/non-directory root → warning `git_root_missing` (already part
+     of the canonical DESIGN §13 taxonomy; the constant exists in
+     `internal/model` from issue 03).
    - Explicit `cfg.Repos` paths join the candidate list (missing path →
      `git_root_missing` warning naming it).
 3. Dedup: for each candidate run
@@ -75,7 +74,6 @@ reports. The common-dir dedup rule here is what prevents that.
       skipped with `git_repo_failed`, others kept.
 - [ ] Determinism: shuffled directory creation order still yields identical
       sorted output.
-- [ ] DESIGN.md §13 updated with `git_root_missing` in the same PR.
 
 # Validation
 
@@ -88,9 +86,13 @@ fixtures; requires system git on the test machine — CI has it).
 
 # Non-goals
 
-Commit extraction (12), submodule enumeration (v1 treats a submodule like
-any nested repo candidate; no special handling), bare repos (skip:
-rev-parse path still dedups them; no worktree = no daily-work relevance).
+Commit extraction (12). Submodules: because the walk never descends past a
+detected repo boundary, submodules inside a discovered repo are NOT
+enumerated (their commits belong to their own repos; users who want them add
+the submodule path to `repos` explicitly). A submodule checkout sitting
+directly under a root (unusual) is treated as an ordinary repo candidate.
+Bare repos: not supported in v1 (no worktree = no daily-work relevance);
+rev-parse-based dedup keeps them from duplicating anything.
 
 # Design References
 

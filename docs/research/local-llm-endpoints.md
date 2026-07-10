@@ -49,7 +49,7 @@ semantics, no SSE parsing).
 | `content` may be empty or whitespace | Treat as LLM failure → deterministic fallback |
 | Response may contain ANSI/control chars or markdown that breaks layout | Sanitize: strip control chars, cap length, treat as untrusted text |
 | Local proxies (`HTTP_PROXY` env) would reroute loopback traffic | Transport sets `Proxy: nil` — proxy env vars are ignored by design |
-| DNS names that resolve to non-loopback (e.g. `localhost` poisoning, or user pasting a remote URL) | Custom dialer verifies every resolved IP `IsLoopback()`; otherwise refuse with a hard error. Only `http`/`https` schemes allowed; default port required in URL |
+| DNS names that resolve to non-loopback (e.g. `localhost` poisoning, or user pasting a remote URL) | Custom dialer verifies every resolved IP `IsLoopback()`; otherwise refuse with a hard error. Only `http`/`https` schemes allowed; explicit host required, port optional (scheme default applies) — see DESIGN §5 |
 
 ## Context budget
 

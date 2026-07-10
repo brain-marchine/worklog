@@ -64,7 +64,9 @@ pass, tolerant) and fall back per-session to first user message (opt-in) or
 One `Event` of kind `agent-session` per rollout file with ≥1 in-range line:
 
 - `Start` / `End`: min/max in-range line `timestamp`.
-- `Project`: `session_meta.payload.cwd`.
+- `Project`: `session_meta.payload.cwd`, emitted as the **raw path** —
+  canonical project-key normalization happens later in aggregation
+  (DESIGN §6.2); providers never normalize.
 - `Ref`: `session_meta.payload.id` (fallback: uuid from filename).
 - `Title`: `session_index` thread_name → first `user_message` (only if
   `include_prompts = true`) → `"codex session <short-id>"`.

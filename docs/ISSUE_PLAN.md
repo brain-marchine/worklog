@@ -25,8 +25,8 @@ secret/PII scan).
 |---|---|---|---|
 | 01 | `issues/01-repo-scaffolding.md` | Repository scaffolding: Go module, layout, Makefile, LICENSE | 0 |
 | 02 | `issues/02-ci-workflow.md` | CI workflow: build, lint, test, vulnerability and boundary checks | 0 |
-| 03 | `issues/03-model-package.md` | internal/model: Event, Report, Warning types and ordering | 0 |
 | 04 | `issues/04-timeutil-package.md` | internal/timeutil: report range resolution | 0 |
+| 03 | `issues/03-model-package.md` | internal/model: Event, Report, Warning types and ordering (after 04: uses `timeutil.Range`) | 0 |
 | 05 | `issues/05-config-package.md` | internal/config: TOML schema, defaults, validation | 0 |
 | 06 | `issues/06-sanitize-package.md` | internal/sanitize: control-char stripping and Markdown escaping | 0 |
 | 07 | `issues/07-cli-skeleton.md` | internal/cli: subcommand dispatch, flags, exit codes | 0 |
@@ -65,7 +65,7 @@ secret/PII scan).
 |---|---|
 | 01 | — |
 | 02 | 01 |
-| 03 | 01 |
+| 03 | 01, 04 |
 | 04 | 01 |
 | 05 | 01 |
 | 06 | 01 |
@@ -80,22 +80,22 @@ secret/PII scan).
 | 15 | 04, 08, 13 |
 | 16 | 01, 05 |
 | 17 | 16 |
-| 18 | 03, 04, 06, 16 |
+| 18 | 03, 04, 06, 16, 17 |
 | 19 | 04, 18 |
 | 20 | 06, 18 |
 | 21 | 06, 18, 19 |
 | 22 | 01, 03 |
 | 23 | 01, 05 |
-| 24 | 05, 16, 18, 23 |
+| 24 | 05, 16, 17, 18, 23 |
 | 25 | 07, 10, 12, 14, 15, 18, 20, 22, 24 |
 | 26 | 19, 21, 25 |
-| 27 | 05, 07 |
+| 27 | 05, 07, 22 |
 | 28 | 07, 09, 11, 14, 15, 23 |
 | 29 | 07, 08, 10, 12, 14, 15 |
-| 30 | 02, 23, 25 |
-| 31 | 25, 26, 27, 28, 29 |
+| 30 | 02, 23, 25, 26, 27, 28, 29 |
+| 31 | 25, 26, 27, 28, 29, 30, 32 |
 | 32 | 01, 02 |
-| 33 | 01 (recommended after 31) |
+| 33 | 01, 30, 31 |
 
 Within a wave, issues with disjoint dependencies can proceed in parallel
 (e.g. 09/11/13 are independent; 16 can start any time after 05).

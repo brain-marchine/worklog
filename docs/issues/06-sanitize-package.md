@@ -41,8 +41,13 @@ renderers (20/21) call these helpers; parsers use the UTF-8/caps primitives.
    HTML-escape `<` and `&`, and neutralize a leading `#`, `-`, `*`, `>`, or
    digit-dot list marker by prefixing `\` (prevents structure forgery when a
    subject starts a line).
-6. Property documented in doc comments: all functions are idempotent
-   (`f(f(x)) == f(x)`) — asserted in tests over the corpus.
+6. Idempotence contract (documented in doc comments and asserted in tests
+   over the corpus): `Clean`, `Line`, and `Cap` are idempotent
+   (`f(f(x)) == f(x)`). `EscapeCell` and `EscapeText` are **deliberately NOT
+   idempotent** (escaping `&` twice yields `&amp;amp;`): they are
+   single-application functions applied exactly once, at render time, by the
+   renderer — never by parsers or aggregation. Their doc comments must state
+   this.
 
 # Acceptance Criteria
 
@@ -60,7 +65,9 @@ renderers (20/21) call these helpers; parsers use the UTF-8/caps primitives.
       string assert).
 - [ ] `EscapeText("# not a heading")` and `EscapeText("- not a bullet")`
       neutralize the marker; mid-line `#`/`-` untouched.
-- [ ] Idempotence asserted for every function over the whole test corpus.
+- [ ] Idempotence asserted for `Clean`/`Line`/`Cap` over the whole corpus;
+      for `EscapeCell`/`EscapeText` a test documents the non-idempotence
+      (double application visibly differs) so callers cannot miss it.
 - [ ] ≥ 95% coverage; stdlib-only.
 
 # Validation

@@ -35,7 +35,8 @@ here is extended into a full invariant suite by issue 30.
    - Steps in order: checkout → setup-go → `gofmt -l .` (fail if output
      non-empty) → `go vet ./...` → golangci-lint → `go build ./...` →
      `go test -race ./...` → `govulncheck ./...` → tidy check →
-     `scripts/check_net_imports.sh`.
+     `shellcheck scripts/*.sh` (ubuntu job only; shellcheck is preinstalled
+     on ubuntu runners) → `scripts/check_net_imports.sh`.
    - Tidy check: `go mod tidy && git diff --exit-code go.mod go.sum` (tolerate
      absent `go.sum` while there are no deps).
    - `govulncheck`: install with a pinned version

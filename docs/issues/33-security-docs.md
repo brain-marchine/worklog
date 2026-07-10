@@ -18,7 +18,8 @@ vulnerability reporters a clear channel before the repo goes public.
 
 # Scope
 
-- `SECURITY.md` (repo root), `docs/SECURITY-MODEL.md`.
+- `SECURITY.md` (repo root), `docs/SECURITY-MODEL.md`,
+  `docs/SECURITY-MODEL.ja.md` (Japanese parity translation).
 
 # Detailed Requirements
 
@@ -35,7 +36,13 @@ vulnerability reporters a clear channel before the repo goes public.
    - Note that GitHub advisories become usable the moment the repo is
      public; until then the file simply exists in-tree.
 2. `docs/SECURITY-MODEL.md` (≤ 2 pages, user language, no Go symbols):
-   - What worklog reads / writes / never does (I1–I5 restated concretely).
+   - What worklog reads / writes / never does (I1–I5 restated concretely),
+     including verbatim these four "never" statements: (1) "worklog never
+     sends data anywhere except the loopback LLM endpoint you configure";
+     (2) "worklog never modifies the files it reads"; (3) "worklog never
+     writes outside the output path you specify, its config file, and
+     nothing else"; (4) "worklog never phones home — no telemetry, no
+     update checks, no crash reporting".
    - Trust-boundary diagram (ASCII, adapted from DESIGN §12.1 table).
    - Threats table condensed: threat → what worklog does about it → where
      it's tested (link `docs/INVARIANTS.md` sections and CI job names).
@@ -56,9 +63,9 @@ vulnerability reporters a clear channel before the repo goes public.
 
 - [ ] SECURITY.md renders correctly on GitHub (advisory link path valid for
       the repo slug).
-- [ ] SECURITY-MODEL contains: the four "never" statements, the
-      non-guarantees list, the LLM data-flow paragraph, and links that all
-      resolve.
+- [ ] SECURITY-MODEL contains: the four "never" statements exactly as
+      listed in Detailed Requirements, the non-guarantees list, the LLM
+      data-flow paragraph, and links that all resolve.
 - [ ] Consistency pass recorded in the PR: table mapping each claim →
       DESIGN §/issue (reviewer-checkable).
 - [ ] ja parity file present and content-equal.
@@ -73,7 +80,8 @@ merges only when none found.
 
 # Dependencies
 
-01 (recommended after 30/31 so links/claims are final).
+01, 30 (`docs/INVARIANTS.md` is linked and quoted), 31 (README links and
+final wording must exist for the consistency pass).
 
 # Non-goals
 

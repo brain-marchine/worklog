@@ -23,7 +23,13 @@ injection-proof invocation are the security core of this issue.
 
 # Detailed Requirements
 
-1. `Runner` (real implementation of the 11-defined interface):
+1. `Runner` (real implementation of the 11-defined interface
+   `Run(ctx context.Context, dir string, args ...string) (stdout string,
+   err error)`):
+   - `dir != ""` → git runs with `--no-optional-locks -C <dir>` prepended;
+     `dir == ""` → git runs with `--no-optional-locks` only (no `-C`), used
+     for repo-independent invocations like the global
+     `git config --get user.email`.
    - `exec.CommandContext` with argument slices only — never a shell string.
    - Env for every invocation: inherited PATH plus `GIT_OPTIONAL_LOCKS=0`,
      `GIT_TERMINAL_PROMPT=0`, `LC_ALL=C`, and `GIT_CONFIG_PARAMETERS`
@@ -31,8 +37,11 @@ injection-proof invocation are the security core of this issue.
    - `git` resolved via `exec.LookPath` once; not found → typed
      `ErrGitNotFound`.
    - Per-invocation timeout: caller-supplied ctx (provider uses 10s/repo).
-   - Stdout capped at 64 MiB (`io.LimitReader`; hitting the cap = error for
-     that repo, not a crash).
+   - Stdout capped at 64 MiB, stderr capped at 64 KiB (both via
+     `io.LimitReader`; hitting the stdout cap = error for that repo, not a
+     crash). Warning messages use at most the first line of captured
+     stderr, truncated to 200 runes (hostile git wrappers with huge stderr
+     must not flood reports — I5).
 2. Log invocation exactly per DESIGN §7.2:
 
    ```
@@ -58,7 +67,8 @@ injection-proof invocation are the security core of this issue.
      configured author set.
 4. Author set resolution (provider construction):
    - `cfg.Authors` non-empty → use as-is (lowercased).
-   - Empty → run `git config --get user.email` once (global, no `-C`);
+   - Empty → `Run(ctx, "", "config", "--get", "user.email")` once (the
+     `dir==""` global form);
      empty/error → provider emits `git_no_author_identity` warning at
      Collect and returns zero events (source disabled for the run,
      DESIGN §7.2).
@@ -88,6 +98,9 @@ injection-proof invocation are the security core of this issue.
 - [ ] Merge commits absent (`--no-merges` honored) — fixture includes one.
 - [ ] Repo with corrupted `.git` (helper truncates HEAD) → `git_repo_failed`
       warning, other repos still reported.
+- [ ] Warning message from a repo whose git invocation emits multi-KB
+      stderr is capped to one line ≤ 200 runes (fake Runner or PATH-shimmed
+      git script fixture).
 - [ ] No author identity anywhere → `git_no_author_identity`, zero events.
 - [ ] Read-only proof: SHA-256 over every file under the fixture repos
       (incl. `.git/index`) identical before/after Collect.

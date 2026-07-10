@@ -17,14 +17,22 @@ verify what they run. Signing (cosign) is explicitly v2.
 # Scope
 
 - `.github/workflows/release.yml`, `scripts/build_release.sh`,
-  `CHANGELOG.md` (Keep-a-Changelog skeleton with `## [Unreleased]`),
-  Makefile `release-dry` target.
+  `scripts/changelog_extract.sh`, `CHANGELOG.md` (Keep-a-Changelog skeleton
+  with `## [Unreleased]`), Makefile `release-dry` target.
 
 # Detailed Requirements
 
-1. Trigger: `push` of tags matching `v[0-9]+.[0-9]+.[0-9]+*`. Workflow
-   `permissions: contents: write` on the release job only; all actions
-   SHA-pinned (mirroring issue 02's rule).
+1. Triggers: (a) `push` of tags matching the **glob** `v*.*.*` (GitHub
+   Actions tag filters are globs, not regexes), with a first job step that
+   validates the tag against the shell regex
+   `^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$` and fails otherwise;
+   (b) `workflow_dispatch` with a required `version` input (same regex
+   validation) that runs the full pipeline but ALWAYS as a dry run: build +
+   checksum + reproducibility check, upload artifacts to the workflow run
+   only, and skip the `gh release create` step. Workflow
+   `permissions: contents: write` on the release job only (the dispatch
+   dry-run job needs only `contents: read`); all actions SHA-pinned
+   (mirroring issue 02's rule).
 2. `scripts/build_release.sh <version> <outdir>`: loops
    `GOOS/GOARCH ∈ {darwin,linux} × {amd64,arm64}`; builds
    `CGO_ENABLED=0 go build -trimpath
@@ -55,18 +63,17 @@ verify what they run. Signing (cosign) is explicitly v2.
 
 # Acceptance Criteria
 
-- [ ] Dry-run on a scratch tag (e.g. `v0.0.1-rc1` on the feature branch or
-      via `workflow_dispatch` input) produces a DRAFT release with 4
-      tarballs + SHA256SUMS; checksums verify; binaries run on macOS arm64
-      and linux amd64 (`worklog version` output pasted).
+- [ ] `workflow_dispatch` dry run produces 4 tarballs + SHA256SUMS as run
+      artifacts (no release created); checksums verify; binaries run on
+      macOS arm64 and linux amd64 (`worklog version` output pasted).
+- [ ] A scratch tag `v0.0.1-rc1` produces a DRAFT release with the same
+      artifact set; the draft and tag are deleted after validation.
 - [ ] Double-build reproducibility check green in the job log.
 - [ ] `changelog_extract.sh` fails the job when the tag section is missing
       (demonstrated then fixed in the rc tag).
 - [ ] CI gate runs before artifacts are built (red CI blocks release).
 - [ ] All actions SHA-pinned; job permissions minimal; no secrets used
       beyond `GITHUB_TOKEN`.
-- [ ] Scratch tag and draft release deleted after validation.
-
 # Validation
 
 Workflow run URLs (green release dry-run + the demonstrated changelog

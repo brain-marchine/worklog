@@ -75,7 +75,10 @@ spanning midnight is included in both days, with `Start`/`End` clamped for
 display; counts are computed only from in-range lines):
 
 - `Start` / `End`: min/max in-range line timestamps.
-- `Project`: from modal (most frequent) `cwd` of in-range lines.
+- `Project`: modal (most frequent) `cwd` of in-range lines, emitted as the
+  **raw path** — canonical project-key normalization (repo basename under
+  git roots, else tilde-abbreviated path) happens later in aggregation
+  (DESIGN §6.2); providers never normalize.
 - `Ref`: `sessionId`.
 - `Title`: latest `summary` line if any; else first user prompt line (only if
   `include_prompts = true`); else `"<agent> session <short-id>"`.

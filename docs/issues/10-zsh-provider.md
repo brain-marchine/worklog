@@ -32,6 +32,9 @@ reality becomes a clean user-facing behavior: zero events + a
    - Open `os.Open` (read-only); never create/lock. Parse via
      `ParseReader` with default caps.
    - `Stats.Truncated` → warning `zsh_file_truncated`.
+   - `Stats.Oversized > 0 || Stats.Malformed > 0` → warning
+     `zsh_lines_skipped` with both counts in the message (surfaces the
+     parser's skip-and-count so degradation is never silent).
    - If `ExtendedCount == 0 && SimpleCount > 0` → warning
      `zsh_no_timestamps` (message: entry count + one-line fix hint), return
      zero events.
@@ -58,6 +61,9 @@ reality becomes a clean user-facing behavior: zero events + a
 - [ ] Missing path → `zsh_history_missing`, nil error.
 - [ ] `exclude_patterns=["^secretcmd"]` drops matching entries; count
       difference asserted; no warning emitted for drops.
+- [ ] Fixture with one oversized and one malformed line → single
+      `zsh_lines_skipped` warning whose message contains both counts;
+      clean fixture → no such warning.
 - [ ] Range boundaries: entry at exactly 00:00 included, at 24:00 excluded
       (half-open contract).
 - [ ] Title capped at 200 runes; multiline command flattened to first line

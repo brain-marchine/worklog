@@ -19,8 +19,10 @@ is large and the patterns need focused review.
 # Scope
 
 - `internal/redact/builtin.go` (`func Builtin() []Rule`),
-  `builtin_test.go`, `testdata/corpus/` (two files: `positive.txt`,
-  `negative.txt`, line-oriented: `<rule-id-or-NONE>\t<input>`).
+  `builtin_test.go`, `testdata/corpus.json` — a JSON array of cases:
+  `{"name": "<unique>", "rule": "<rule-id or NONE>", "input": "<text>",
+  "want": "<exact expected output>"}`. JSON strings carry multiline inputs
+  (PEM blocks) losslessly and `want` pins the exact masking result.
 
 # Detailed Requirements
 
@@ -52,16 +54,21 @@ is large and the patterns need focused review.
      (no, `sk-lift` — 7 chars — must not match `sk-[A-Za-z0-9_-]{20,}`);
      Japanese text; `password:` prose without assignment; base64 blob of 30
      chars in plain prose (entropy is v2 — must pass through).
-4. Corpus runner test: for every positive line, assert output contains
-   `[REDACTED:<expected-id>]` and not the secret substring; for every
-   negative line, assert output equals input byte-for-byte.
+4. Corpus runner test: for every case, assert `Redact(input) == want`
+   byte-for-byte. Derived assertions: cases with `rule != "NONE"` must have
+   `want` containing `[REDACTED:<rule>]` and must differ from `input`
+   (self-checking corpus — a `want` equal to `input` on a positive case
+   fails the suite); cases with `rule == "NONE"` must have
+   `want == input` (asserted at load time so corpus typos are caught).
 5. A `doc.go` table listing rule ids + one-line descriptions (renders in
    pkg docs; README links here in 31).
 
 # Acceptance Criteria
 
 - [ ] All 11 rules present, ids exactly as specified, order preserved.
-- [ ] Corpus passes; negatives byte-identical.
+- [ ] Corpus passes (`Redact(input) == want` for all cases); negatives
+      byte-identical; the multiline PEM positive is present as a JSON case
+      and collapses to one `[REDACTED:private-key-block]` token.
 - [ ] Double-match line (`--api-key=sk-…`) yields a stable, parseable result
       (no nested/garbled tokens) — exact expected string in the test.
 - [ ] Engine idempotence test (16) re-run against the full builtin set still
